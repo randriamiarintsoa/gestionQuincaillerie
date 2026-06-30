@@ -1,0 +1,122 @@
+
+
+{% extends "inventory/base.html" %}
+
+{% block title %}
+Liste des Matériels
+{% endblock %}
+
+{% block content %}
+
+<a href="{% url 'materiel_add' %}" class="btn btn-add">
+    Ajouter un matériel
+</a>
+
+<form method="GET">
+    <input type="text" name="q" placeholder="Rechercher..." value="{{ query }}">
+    <button type="submit" class="btn btn-add">Rechercher</button>
+</form>
+
+<a href="{% url 'arrivage_add' %}" class="btn btn-add">
+    Nouvel arrivage
+</a>
+
+<a href="{% url 'vente_add' %}" class="btn btn-edit">
+    Nouvelle vente
+</a>
+<a href="{% url 'arrivage_list' %}" class="btn btn-add">
+    Liste des arrivages
+</a>
+
+<a href="{% url 'vente_list' %}" class="btn btn-edit">
+    Liste des ventes
+</a>
+
+
+<table class="product-table">
+
+    <tr>
+        <th>Nom</th>
+        <th>Catégorie</th>
+        <th>Stock</th>
+        <th>Prix</th>
+        <th>Actions</th>
+    </tr>
+
+    {% for m in page_obj %}
+    <tr>
+        <td>{{ m.nom }}</td>
+        <td>{{ m.categorie.nom }}</td>
+        <td>{{ m.stock }}</td>
+        <td>{{ m.prix_unitaire }}</td>
+
+        <td>
+            <a href="{% url 'materiel_edit' m.id %}" class="btn btn-edit">Modifier</a>
+            <!-- <a href="{% url 'materiel_delete' m.id %}" class="btn btn-delete">Supprimer</a>  -->
+            <form method="POST" action="{% url 'materiel_delete' m.id %}" style="display:inline;">
+                {% csrf_token %}
+                <button type="submit" class="btn btn-delete">
+                    Supprimer
+                </button>
+            </form>
+           
+        </td>
+    </tr>
+    {% empty %}
+    <tr>
+        <td colspan="5">Aucun matériel trouvé</td>
+    </tr>
+    {% endfor %}
+</table>
+
+{% for m in page_obj %}
+
+<div class="modal fade" id="deleteModal{{ m.id }}" tabindex="-1">
+  <div class="modal-dialog">
+    <div class="modal-content">
+
+      <div class="modal-header">
+        <h5 class="modal-title">Confirmation</h5>
+      </div>
+
+      <div class="modal-body">
+        Voulez-vous vraiment supprimer <b>{{ m.nom }}</b> ?
+      </div>
+
+      <div class="modal-footer">
+
+        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">
+          Annuler
+        </button>
+
+        <a href="{% url 'materiel_delete' m.id %}" class="btn btn-danger">
+          Supprimer
+        </a>
+
+      </div>
+
+    </div>
+  </div>
+</div>
+
+{% endfor %}
+
+<div class="pagination">
+
+    {% if page_obj.has_previous %}
+        <a href="?page=1{% if query %}&q={{ query }}{% endif %}">First</a>
+        <a href="?page={{ page_obj.previous_page_number }}{% if query %}&q={{ query }}{% endif %}">Previous</a>
+    {% endif %}
+
+    <span>
+        Page {{ page_obj.number }} / {{ page_obj.paginator.num_pages }}
+    </span>
+
+    {% if page_obj.has_next %}
+        <a href="?page={{ page_obj.next_page_number }}{% if query %}&q={{ query }}{% endif %}">Next</a>
+        <a href="?page={{ page_obj.paginator.num_pages }}{% if query %}&q={{ query }}{% endif %}">Last</a>
+    {% endif %}
+
+</div>
+
+{% endblock %}

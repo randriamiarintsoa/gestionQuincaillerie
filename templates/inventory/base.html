@@ -1,0 +1,32 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <title>{% block title %}Gestion des Matériaux de Quincaillerie{% endblock %}</title>
+
+    <link rel="stylesheet" href="{% static 'css/style.css' %}">
+   
+</head>
+
+<body>
+
+<div class="container">
+
+    <h1>Gestion des Matériaux de Quincaillerie</h1>
+
+    <nav>
+        <a href="{% url 'materiel_list' %}" class="btn btn-add">Matériels</a>
+
+        <a href="{% url 'category_list' %}" class="btn btn-edit">Catégories</a>
+    </nav>
+
+    <hr>
+
+    {% block content %}
+    {% endblock %}
+
+</div>
+
+</body>
+</html>

@@ -1,0 +1,33 @@
+
+
+{% extends "inventory/base.html" %}
+
+{% block title %}
+Nouvel arrivage
+{% endblock %}
+
+{% block content %}
+
+<div class="form-container">
+
+<h2>Nouvel arrivage</h2>
+
+<form method="post">
+    {% csrf_token %}
+
+    {{ form.as_p }}
+
+    <button type="submit" class="btn-save">
+        Enregistrer
+    </button>
+</form>
+
+<br>
+
+<a href="{% url 'materiel_list' %}">
+    Retour
+</a>
+
+</div>
+
+{% endblock %}

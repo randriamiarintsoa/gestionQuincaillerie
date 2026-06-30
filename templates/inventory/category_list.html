@@ -1,0 +1,43 @@
+{% extends "inventory/base.html" %}
+
+{% block content %}
+
+<a href="{% url 'category_add' %}" class="btn btn-add">
+Ajouter une catégorie
+</a>
+
+<table class="product-table">
+
+<tr>
+    <th>ID</th>
+    <th>Nom</th>
+    <th>Actions</th>
+</tr>
+
+{% for c in categories %}
+
+<tr>
+
+<td>{{ c.id }}</td>
+
+<td>{{ c.nom }}</td>
+
+<td>
+
+<a href="{% url 'category_edit' c.id %}" class="btn btn-edit">
+Modifier
+</a>
+
+<a href="{% url 'category_delete' c.id %}" class="btn btn-delete">
+Supprimer
+</a>
+
+</td>
+
+</tr>
+
+{% endfor %}
+
+</table>
+
+{% endblock %}

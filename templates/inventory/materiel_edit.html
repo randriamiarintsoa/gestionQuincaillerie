@@ -1,0 +1,27 @@
+{% extends "inventory/base.html" %}
+
+{% block content %}
+
+<div class="form-container">
+
+<h1>Modifier un matériel</h1>
+
+<form method="POST">
+
+    {% csrf_token %}
+
+    {{ form.as_p }}
+
+    <button class="btn-update">
+        Modifier
+    </button>
+
+</form>
+
+<a href="{% url 'materiel_list' %}" class="back-link">
+Retour
+</a>
+
+</div>
+
+{% endblock %}

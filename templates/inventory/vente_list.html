@@ -1,0 +1,37 @@
+{% extends "inventory/base.html" %}
+
+{% block title %}
+Liste des ventes
+{% endblock %}
+
+{% block content %}
+
+<h2>Liste des ventes</h2>
+
+<a href="{% url 'vente_add' %}" class="btn btn-add">
+    Nouvelle vente
+</a>
+
+<table class="product-table">
+
+<tr>
+    <th>Matériel</th>
+    <th>Quantité</th>
+    <th>Date</th>
+</tr>
+
+{% for v in ventes %}
+<tr>
+    <td>{{ v.materiel.nom }}</td>
+    <td>{{ v.quantite }}</td>
+    <td>{{ v.date|date:"d/m/Y H:i" }}</td>
+</tr>
+{% empty %}
+<tr>
+    <td colspan="3">Aucune vente.</td>
+</tr>
+{% endfor %}
+
+</table>
+
+{% endblock %}

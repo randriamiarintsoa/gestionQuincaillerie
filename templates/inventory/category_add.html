@@ -1,0 +1,29 @@
+{% extends "inventory/base.html" %}
+
+{% block title %}
+Ajouter une catégorie
+{% endblock %}
+
+{% block content %}
+
+<div class="form-container">
+
+    <h1>Ajouter une catégorie</h1>
+
+    <form method="POST">
+        {% csrf_token %}
+
+        {{ form.as_p }}
+
+        <button type="submit" class="btn btn-save">
+            Enregistrer
+        </button>
+    </form>
+
+    <a href="{% url 'category_list' %}" class="back-link">
+        Retour
+    </a>
+
+</div>
+
+{% endblock %}
