@@ -18,6 +18,7 @@ Liste des ventes
     <th>Matériel</th>
     <th>Quantité</th>
     <th>Date</th>
+    <th>Montant</th>
 </tr>
 
 {% for v in ventes %}
@@ -25,6 +26,7 @@ Liste des ventes
     <td>{{ v.materiel.nom }}</td>
     <td>{{ v.quantite }}</td>
     <td>{{ v.date|date:"d/m/Y H:i" }}</td>
+    <td>{{ v.montant }} Ar</td>
 </tr>
 {% empty %}
 <tr>
