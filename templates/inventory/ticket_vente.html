@@ -1,0 +1,30 @@
+{% extends "inventory/base.html" %}
+
+{% block title %}
+Ticket de caisse
+{% endblock %}
+
+{% block content %}
+
+<div class="ticket">
+
+    <h2>QUINCAILLERIE</h2>
+    <hr>
+
+    <p><strong>Date :</strong> {{ vente.date }}</p>
+
+    <p><strong>Produit :</strong> {{ vente.materiel }}</p>
+
+    <p><strong>Quantité :</strong> {{ vente.quantite }}</p>
+
+    <p><strong>Total :</strong> {{ vente.montant }} Ar</p>
+
+    <hr>
+
+    <button onclick="window.print()">
+        Imprimer le ticket
+    </button>
+
+</div>
+
+{% endblock %}

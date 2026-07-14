@@ -1,10 +1,12 @@
 
 from django.shortcuts import render, redirect, get_object_or_404
+from django.db import transaction
 from .models import Materiel, Category,  Arrivage, Vente
 from .forms import MaterielForm
 from .forms import CategoryForm
 from django.core.paginator import Paginator
 from .forms import ArrivageForm, VenteForm
+
 
 
 def materiel_list(request):
@@ -124,15 +126,38 @@ def vente_add(request):
     if request.method == "POST":
         form = VenteForm(request.POST)
         if form.is_valid():
-            form.save()
-            return redirect("materiel_list")
+            with transaction.atomic():
+                materiel = Materiel.objects.select_for_update().get(
+                    pk=form.cleaned_data["materiel"].pk
+                )
+
+                if form.cleaned_data["quantite"] > materiel.stock:
+                    form.add_error(
+                        None,
+                        f"Stock insuffisant pour « {materiel.nom} ». "
+                        f"Disponible : {materiel.stock} unité(s)."
+                    )
+                    return render(request, "inventory/vente_add.html", {"form": form})
+
+                vente = form.save()
+
+            return redirect("ticket_vente", pk=vente.id)
     else:
         form = VenteForm()
 
     return render(request, "inventory/vente_add.html", {
         "form": form
-    }) 
+    })
 
+
+def ticket_vente(request, pk):
+    vente = get_object_or_404(Vente, pk=pk)
+
+    return render(request, "inventory/ticket_vente.html", {
+        "vente": vente
+    })
+
+   
  
 
 def arrivage_list(request):

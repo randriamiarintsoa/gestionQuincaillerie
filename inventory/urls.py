@@ -20,4 +20,6 @@ urlpatterns = [
 
     path("arrivages/", views.arrivage_list, name="arrivage_list"),
     path("ventes/", views.vente_list, name="vente_list"),
+
+    path("vente/ticket/<int:pk>/", views.ticket_vente, name="ticket_vente"),
 ]
