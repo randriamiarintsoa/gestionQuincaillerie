@@ -1,12 +1,11 @@
 
 from django.shortcuts import render, redirect, get_object_or_404
 from django.db import transaction
-from .models import Materiel, Category,  Arrivage, Vente
+from .models import Materiel, Category,  Arrivage, Vente, LigneVente
 from .forms import MaterielForm
 from .forms import CategoryForm
 from django.core.paginator import Paginator
-from .forms import ArrivageForm, VenteForm
-
+from .forms import ArrivageForm, LigneVenteFormSet
 
 
 def materiel_list(request):
@@ -108,57 +107,132 @@ def category_delete(request, id):
     category.delete()
     return redirect('category_list')
 
+
+
 def arrivage_add(request):
+
     if request.method == "POST":
+
         form = ArrivageForm(request.POST)
+
         if form.is_valid():
-            form.save()
+
+            with transaction.atomic():
+
+                arrivage = form.save()
+
+                materiel = arrivage.materiel
+
+                materiel.stock += arrivage.quantite
+
+                materiel.save()
+
+
             return redirect("materiel_list")
+
     else:
         form = ArrivageForm()
 
-    return render(request, "inventory/arrivage_add.html", {
-        "form": form
-    })
+
+    return render(
+        request,
+        "inventory/arrivage_add.html",
+        {
+            "form": form
+        }
+    )
 
 
 def vente_add(request):
+
     if request.method == "POST":
-        form = VenteForm(request.POST)
-        if form.is_valid():
-            with transaction.atomic():
-                materiel = Materiel.objects.select_for_update().get(
-                    pk=form.cleaned_data["materiel"].pk
+
+        formset = LigneVenteFormSet(request.POST)
+
+        if formset.is_valid():
+
+            erreur = False
+
+            for form in formset:
+
+                if form.cleaned_data:
+
+                    materiel = form.cleaned_data.get("materiel")
+                    quantite = form.cleaned_data.get("quantite")
+
+                    if materiel and quantite:
+
+                        if quantite > materiel.stock:
+
+                            form.add_error(
+                                "quantite",
+                                f"Stock insuffisant pour {materiel.nom}. "
+                                f"Disponible : {materiel.stock}"
+                            )
+
+                            erreur = True
+
+
+            if not erreur:
+
+                with transaction.atomic():
+
+                    vente = Vente.objects.create()
+
+
+                    for form in formset:
+
+                        if form.cleaned_data:
+
+                            ligne = form.save(
+                                commit=False
+                            )
+
+                            ligne.vente = vente
+
+                            ligne.prix_unitaire = (
+                                ligne.materiel.prix_unitaire
+                            )
+
+                            ligne.save()
+
+
+                return redirect(
+                    "ticket_vente",
+                    pk=vente.id
                 )
 
-                if form.cleaned_data["quantite"] > materiel.stock:
-                    form.add_error(
-                        None,
-                        f"Stock insuffisant pour « {materiel.nom} ». "
-                        f"Disponible : {materiel.stock} unité(s)."
-                    )
-                    return render(request, "inventory/vente_add.html", {"form": form})
 
-                vente = form.save()
-
-            return redirect("ticket_vente", pk=vente.id)
     else:
-        form = VenteForm()
 
-    return render(request, "inventory/vente_add.html", {
-        "form": form
-    })
+        formset = LigneVenteFormSet()
 
 
-def ticket_vente(request, pk):
-    vente = get_object_or_404(Vente, pk=pk)
+    return render(
+        request,
+        "inventory/vente_add.html",
+        {
+            "formset": formset
+        }
+    )
 
-    return render(request, "inventory/ticket_vente.html", {
-        "vente": vente
-    })
 
    
- 
+def ticket_vente(request, pk):
+
+    vente = Vente.objects.prefetch_related(
+        "lignes__materiel"
+    ).get(pk=pk)
+
+
+    return render(
+        request,
+        "inventory/ticket_vente.html",
+        {
+            "vente": vente,
+            "lignes": vente.lignes.all()
+        }
+    )
 
 def arrivage_list(request):
     arrivages = Arrivage.objects.select_related('materiel').order_by('-date')
@@ -172,14 +246,15 @@ def arrivage_list(request):
     )
 
 
-def vente_list(request):
-    ventes = Vente.objects.select_related('materiel').order_by('-date')
 
-    return render(
-        request,
-        'inventory/vente_list.html',
-        {
-            'ventes': ventes
-        }
-    )
-      
+
+def vente_list(request):
+    ventes_list = Vente.objects.all().order_by("-date")  # plus récentes en premier
+
+    paginator = Paginator(ventes_list, 10)  # 10 ventes par page
+    page_number = request.GET.get("page")
+    ventes = paginator.get_page(page_number)
+
+    return render(request, "inventory/vente_list.html", {
+        "ventes": ventes
+    })  

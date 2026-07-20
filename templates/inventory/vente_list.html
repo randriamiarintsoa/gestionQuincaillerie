@@ -36,4 +36,23 @@ Liste des ventes
 
 </table>
 
+
+{% if ventes.has_other_pages %}
+<div class="pagination">
+    {% if ventes.has_previous %}
+        <a href="?page=1">&laquo; Première</a>
+        <a href="?page={{ ventes.previous_page_number }}">Précédent</a>
+    {% endif %}
+
+    <span class="current-page">
+        Page {{ ventes.number }} sur {{ ventes.paginator.num_pages }}
+    </span>
+
+    {% if ventes.has_next %}
+        <a href="?page={{ ventes.next_page_number }}">Suivant</a>
+        <a href="?page={{ ventes.paginator.num_pages }}">Dernière &raquo;</a>
+    {% endif %}
+</div>
+{% endif %}
+
 {% endblock %}

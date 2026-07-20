@@ -6,25 +6,64 @@ Ticket de caisse
 
 {% block content %}
 
-<div class="ticket">
+<p>
+    Date : {{ vente.date }}
+</p>
 
-    <h2>QUINCAILLERIE</h2>
-    <hr>
+<table border="1" cellpadding="8" cellspacing="0">
 
-    <p><strong>Date :</strong> {{ vente.date }}</p>
+    <tr>
+        <th>Produit</th>
+        <th>Quantité</th>
+        <th>Total</th>
+    </tr>
 
-    <p><strong>Produit :</strong> {{ vente.materiel }}</p>
+    {% for ligne in vente.lignes.all %}
 
-    <p><strong>Quantité :</strong> {{ vente.quantite }}</p>
+    <tr>
+        <td>{{ ligne.materiel.nom }}</td>
+        <td>{{ ligne.quantite }}</td>
+        <td>{{ ligne.montant }} Ar</td>
+    </tr>
 
-    <p><strong>Total :</strong> {{ vente.montant }} Ar</p>
+    {% empty %}
 
-    <hr>
+    <tr>
+        <td colspan="3">
+            Aucune vente
+        </td>
+    </tr>
 
-    <button onclick="window.print()">
+    {% endfor %}
+
+</table>
+
+<p>
+    Nombre de lignes :
+    {{ vente.lignes.count }}
+</p>
+
+<h3>
+    Total : {{ vente.montant_total }} Ar
+</h3>
+
+<div id="print-area">
+    <button id="btn-print" onclick="imprimer()">
         Imprimer le ticket
     </button>
-
 </div>
 
+<script>
+function imprimer() {
+    document.getElementById("print-area").style.display = "none";
+
+    document.title = "Ticket_Vente_{{ vente.id }}";
+
+    window.print();
+
+    document.getElementById("print-area").style.display = "block";
+}
+</script>
+
 {% endblock %}
+
