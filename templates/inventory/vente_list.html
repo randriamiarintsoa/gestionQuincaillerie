@@ -1,3 +1,5 @@
+
+
 {% extends "inventory/base.html" %}
 
 {% block title %}
@@ -14,25 +16,33 @@ Liste des ventes
 
 <table class="product-table">
 
-<tr>
-    <th>Matériel</th>
-    <th>Quantité</th>
-    <th>Date</th>
-    <th>Montant</th>
-</tr>
+    <tr>
+        <th>N° Vente</th>
+        <th>Nombre d'articles</th>
+        <th>Date</th>
+        <th>Montant total</th>
+        <th>Action</th>
+    </tr>
 
-{% for v in ventes %}
-<tr>
-    <td>{{ v.materiel.nom }}</td>
-    <td>{{ v.quantite }}</td>
-    <td>{{ v.date|date:"d/m/Y H:i" }}</td>
-    <td>{{ v.montant }} Ar</td>
-</tr>
-{% empty %}
-<tr>
-    <td colspan="3">Aucune vente.</td>
-</tr>
-{% endfor %}
+    {% for vente in ventes %}
+    <tr>
+        <td>{{ vente.id }}</td>
+        <td>{{ vente.lignes.count }}</td>
+        <td>{{ vente.date|date:"d/m/Y H:i" }}</td>
+        <td>{{ vente.montant_total }} Ar</td>
+        <td>
+            <a href="{% url 'ticket_vente' vente.id %}" class="btn btn-edit">
+                Ticket
+            </a>
+        </td>
+    </tr>
+    {% empty %}
+    <tr>
+        <td colspan="5">
+            Aucune vente.
+        </td>
+    </tr>
+    {% endfor %}
 
 </table>
 
